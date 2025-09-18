@@ -1,4 +1,4 @@
-from fastapi import FastAPI, UploadFile, File, Depends
+from fastapi import FastAPI, UploadFile, File, Depends, HTTPException
 from fastapi.responses import JSONResponse, StreamingResponse
 from sqlalchemy.orm import Session
 from database import Base, engine, SessionLocal
@@ -48,6 +48,14 @@ async def upload_image(image: UploadFile = File(...), db: Session = Depends(get_
 @app.get("/history/", response_model=list[schemas.OCRResultRead])
 def get_history(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
     return crud.get_history(db, skip=skip, limit=limit)
+
+# 📌 Suppression d'un élément de l'historique
+@app.delete("/history/{id}")
+def delete_history_item(id: int, db: Session = Depends(get_db)):
+    result = crud.delete_ocr_result(db, id)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Item not found")
+    return result
 
 # 📌 Export CSV
 @app.get("/export/csv")

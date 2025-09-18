@@ -10,3 +10,11 @@ def create_ocr_result(db: Session, result: schemas.OCRResultCreate):
 
 def get_history(db: Session, skip: int = 0, limit: int = 100):
     return db.query(models.OCRResult).offset(skip).limit(limit).all()
+
+def delete_ocr_result(db: Session, id: int):
+    db_result = db.query(models.OCRResult).filter(models.OCRResult.id == id).first()
+    if db_result:
+        db.delete(db_result)
+        db.commit()
+        return {"message": "Item deleted successfully", "id": id}
+    return None
