@@ -34,11 +34,11 @@ def get_db():
 @app.post("/ocr/")
 async def upload_image(image: UploadFile = File(...), db: Session = Depends(get_db)):
     contents = await image.read()
-    pil_img = Image.open(io.BytesIO(contents)).convert("RGB")
+    pil_img = Image.open(io.BytesIO(contents)).convert("RGB")  # Conserver l'image originale
     cv_img = np.array(pil_img)
-    gray = cv2.cvtColor(cv_img, cv2.COLOR_BGR2GRAY)
 
-    text = pytesseract.image_to_string(gray, lang="eng")
+    # Extraire le texte sans redimensionnement ou recadrage
+    text = pytesseract.image_to_string(cv_img, lang="eng")
 
     result = crud.create_ocr_result(db, schemas.OCRResultCreate(filename=image.filename, text=text))
 
